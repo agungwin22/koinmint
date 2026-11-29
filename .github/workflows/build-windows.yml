@@ -1,0 +1,41 @@
+name: Build KoinMint Windows (.exe)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyQt5 and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt5 pyinstaller
+
+      - name: Build koinmint.exe with PyInstaller
+        working-directory: win-build/src
+        run: |
+          pyinstaller --noconfirm --onefile --windowed ^
+            --name koinmint ^
+            --icon "assets\koinmint.ico" ^
+            --add-data "assets\koinmint.png;assets" ^
+            --add-data "assets\koinmint.ico;assets" ^
+            main.py
+
+      - name: Upload koinmint.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: koinmint-windows-exe
+          path: src/dist/koinmint.exe
+          if-no-files-found: error
