@@ -26,11 +26,11 @@ jobs:
       - name: Build koinmint.exe with PyInstaller
         working-directory: win-build/src
         run: |
-          pyinstaller --noconfirm --onefile --windowed ^
-            --name koinmint ^
-            --icon "assets\koinmint.ico" ^
-            --add-data "assets\koinmint.png;assets" ^
-            --add-data "assets\koinmint.ico;assets" ^
+          pyinstaller --noconfirm --onefile --windowed `
+            --name koinmint `
+            --icon "assets\koinmint.ico" `
+            --add-data "assets\koinmint.png;assets" `
+            --add-data "assets\koinmint.ico;assets" `
             main.py
 
       - name: Upload koinmint.exe artifact
