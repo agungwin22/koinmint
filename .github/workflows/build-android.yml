@@ -31,22 +31,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36 virtualenv setuptools
 
-      - name: Install Android SDK packages (build-tools & aidl)
+      - name: Prepare Android SDK & build-tools
         working-directory: android-build/src
         run: |
           SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          yes | buildozer android debug || true
+          timeout 120 buildozer android debug || true
           SDKMANAGER=$(find "$SDK_ROOT" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          echo "SDKMANAGER=$SDKMANAGER"
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
               "platform-tools" \
               "platforms;android-33" \
               "build-tools;33.0.2"
           fi
+          ls -la "$SDK_ROOT/build-tools" || true
 
       - name: Build APK with Buildozer
         working-directory: android-build/src
-        run: yes | buildozer android debug
+        run: buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
