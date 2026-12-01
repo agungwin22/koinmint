@@ -31,13 +31,26 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36 virtualenv setuptools
 
+      - name: Install Android SDK packages (build-tools & aidl)
+        working-directory: android-build/src
+        run: |
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          yes | buildozer android debug || true
+          SDKMANAGER=$(find "$SDK_ROOT" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+              "platform-tools" \
+              "platforms;android-33" \
+              "build-tools;33.0.2"
+          fi
+
       - name: Build APK with Buildozer
         working-directory: android-build/src
-        run: buildozer android debug
+        run: yes | buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
           name: koinmint-android-apk
-          path: andorid-buil/bin/*.apk
+          path: android-build/src/bin/*.apk
           if-no-files-found: error
