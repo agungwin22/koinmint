@@ -32,7 +32,7 @@ jobs:
           pip install buildozer cython==0.29.36 virtualenv setuptools
 
       - name: Build APK with Buildozer
-        working-directory: andorid-build/src
+        working-directory: android-build/src
         run: buildozer android debug
 
       - name: Upload APK artifact
